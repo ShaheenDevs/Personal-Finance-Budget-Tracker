@@ -42,7 +42,7 @@ Status definitions:
 - ☐ Pending
 - [!] Blocked or requires a decision
 
-The Flutter source foundation, native Android scaffold, and local database foundation are committed. Account, transaction, category, tag, budget, recurring schedule, reporting/export, app-lock, and default-currency preference workflows have been implemented. The latest M7b code commit passed CI with 53 tests, clean analysis, and a successful Android debug APK build.
+The Flutter source foundation, native Android scaffold, and local database foundation are committed. Account, transaction, category, tag, budget, recurring schedule, reporting/export, app-lock, and default-currency preference workflows have been implemented. M7b passed CI with 53 tests, clean analysis, and a successful Android debug APK build. M7c adds centralized client-only Google Play subscription entitlement handling; purchase validity is not server-verified.
 
 ### Core Features
 - [~] Income transaction creation, editing, deletion, and listing (repository and Stacked UI/ViewModel implemented; tested create/update/soft-delete workflows)
@@ -58,16 +58,16 @@ The Flutter source foundation, native Android scaffold, and local database found
 - [~] Financial charts and visual reports (monthly totals, weekly cash-flow bars, and expense-category breakdown implemented and CI-verified)
 - ☒ CSV export (offline CSV generation, spreadsheet-formula protection, and share flow; CI-verified)
 - ☒ PDF report export (offline PDF generation and share flow; CI-verified)
-- ☐ Application lock
+- ☒ Application lock (M7a complete; physical-device QA confirmed)
 - ☐ Local data management and privacy controls
 
 ### Premium / Paid Features
-- ☐ Advanced financial analytics
-- ☐ Unlimited financial accounts (free-tier account allowance requires product decision)
+- [~] Centralized entitlement policy and Premium screen; monthly/yearly Google Play Billing client integration added in M7c. Store products and real purchase flows require Play Console setup and device testing.
+- ☐ Advanced financial analytics (policy defined; feature implementation remains future work)
+- ☐ Unlimited financial accounts (free-tier account allowance requires product decision; no cap is enforced)
 - ☐ Recurring transaction automation
-- ☐ Multi-device synchronization (future backend)
-- ☐ Encrypted cloud backup and restore (future backend)
 - ☐ Advanced reports and insights
+- ☐ Multi-device sync and encrypted cloud backup/restore remain out of scope without an approved backend
 
 ### Screens and UI
 - [~] Dashboard / overview (currency-separated account balances and current-month income/expense summaries implemented and CI-verified)
@@ -83,7 +83,7 @@ The Flutter source foundation, native Android scaffold, and local database found
 - ☒ Search and filter interface (search, type/account/date filters, sort order, and clear filters; CI-verified)
 - ☒ App lock setup and unlock (6-digit PIN, salted PBKDF2-HMAC-SHA256 hash in Android secure storage, startup/background locking, and PIN unlock; physical Android device QA confirmed; CI run `46127552195` passed)
 - [~] Settings and local data management (app-lock controls and persistent default-currency preference implemented; export and local data management preferences remain pending)
-- ☐ Premium feature presentation and entitlement checks
+- ☒ Premium presentation and centralized entitlement policy; Play Console setup and device purchase QA remain pending
 
 ### Local Database
 - [~] Drift schema v1 and repository workflows pass CI; `app_preferences` stores the default currency; migration coverage remains pending
@@ -123,7 +123,7 @@ The Flutter source foundation, native Android scaffold, and local database found
 - [~] Default currency preference (PKR, USD, EUR, GBP, AED) is persisted locally and used as the starting currency for new accounts; number-formatting preference remains pending
 - ☒ App lock settings (PIN setup/disable and automatic background lock; CI-verified)
 - ☐ Export and local data management
-- ☐ Premium entitlement display
+- ☒ Premium entitlement display and monthly/yearly purchase/restore controls (M7c client-only integration)
 - ☐ Backup/sync settings only when those features exist
 
 ### Testing
@@ -269,7 +269,7 @@ Transaction indexes cover account/date and category/date query patterns. Foreign
 - Encrypted cloud backup and restore
 - Advanced reporting and insights
 
-Premium gating will be centralized in an entitlement/service layer rather than scattered UI-only checks. Core records must remain locally accessible; a premium entitlement must not be required to read or preserve existing financial data.
+Premium gating is centralized through PremiumEntitlementService and PremiumFeature policies. Google Play Billing is client-only: the app queries purchase ownership and caches the last observed entitlement locally. There is no server-side receipt verification, so a modified app or altered local data can bypass Premium checks; expiry/renewal may remain stale while Play cannot be queried. Pending payments do not unlock Premium, and completed purchases are acknowledged through the plugin. Core records remain accessible regardless of Premium status.
 
 **Product decision to confirm before account-limit implementation:** the exact number of accounts available in the free tier. Requirements specify unlimited accounts as premium but do not state the free-tier limit.
 
@@ -286,8 +286,8 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 | Budgets | ☒ Monthly/custom budgets, optional expense category, currency-specific spending totals and progress | N/A | ☒ Repository, ViewModel, and widget tests passed |
 | Recurring bills | ☒ Recurring income/expense schedule CRUD, frequency, next due date, pause/activate; no auto-posting/reminders yet | N/A | ☒ Repository, ViewModel, and widget tests passed |
 | Reports and exports | ☐ Pending | N/A | ☐ Pending |
-| App lock and settings | ☒ PIN setup/unlock, secure storage, background lock, and settings controls; persistent default-currency setting added | N/A | ☒ M7a device QA confirmed; M7b code commit passed with 53 tests, clean analyze, and Android debug APK build |
-| Premium separation | ☐ Pending | N/A | ☐ Pending |
+| App lock and settings | ☒ PIN setup/unlock, secure storage, background lock, default currency, and Premium settings entry | N/A | ☒ M7a device QA confirmed; M7b CI run #193 passed with 53 tests, clean analyze, and Android debug APK build |
+| Premium separation | [~] Centralized entitlement service, feature policy, Play Billing monthly/yearly purchase, restore/status refresh, local cache, and Premium screen | N/A — client-only by decision | [~] Service tests added; CI and Play Console/device purchase QA pending |
 | Cloud backup and sync | ☐ Future | ☐ Future | ☐ Future |
 
 ## Milestones
@@ -448,6 +448,15 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 
 **Git:** Initial README commit: afac94f5d0a3a386d5f0f4dfc834a25c955b0c8d.
 
+## M7c — Centralized Premium Entitlements (implementation in progress)
+
+- Added centralized `PremiumEntitlementService` and `PremiumFeature` policy for future premium checks.
+- Added Android Google Play Billing integration for monthly/yearly subscriptions, product lookup, pending/purchased/restored/error/canceled handling, acknowledgement, restore/query of owned purchases, and a locally cached entitlement.
+- Added a Premium screen and Settings entry. No free-tier account cap is enforced.
+- Create `personal_finance_premium_monthly` and `personal_finance_premium_yearly` subscription products/base plans in Google Play Console before store testing.
+- Client-only limitation: no server-side purchase-token/receipt verification. Local entitlement can be tampered with; expiry/renewal may be stale while Play is unreachable. Core financial records remain accessible.
+- Cloud backup and sync remain out of scope without an approved backend.
+
 ## Pending Work
 - Expand account and transaction screen widget coverage for database-error and retry states, edit flows, and navigation.
 - Add schema-upgrade migration tests when a future schema version introduces an actual migration path.
@@ -464,7 +473,7 @@ No APIs are required for the core offline application. Future backup/sync endpoi
 
 ### Flutter application
 
-1. Install Flutter and Android toolchain compatible with Dart SDK `>=3.4.0 <4.0.0`.
+1. Install Flutter and Android toolchain compatible with Dart SDK `>=3.12.0 <4.0.0`.
 2. From the repository root, run `flutter pub get`.
 3. Generate Stacked and Drift code with `dart run build_runner build --delete-conflicting-outputs`.
 4. Run static analysis with `flutter analyze`.
@@ -480,7 +489,7 @@ The logical entities and relationships are documented in Local Data Model above.
 
 ## Known Issues and Decisions
 - Free-tier account allowance is unspecified and must be confirmed before implementing a cap.
-- Premium entitlement verification and purchase integration are not yet specified; no payment provider will be assumed.
+- Google Play Billing is integrated client-side for monthly/yearly plans. Create product IDs `personal_finance_premium_monthly` and `personal_finance_premium_yearly` with active subscription base plans in Play Console before testing/publishing. Client-only purchase state is not tamper-resistant and is not server-verified.
 - Recurring reminder timing, timezone behavior, and notification permissions require implementation-level definition.
 - Cloud backup and synchronization are explicitly future/optional and are not part of the initial offline release.
 

@@ -2,6 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:personal_finance_budget_tracker/app/app.locator.dart';
+import 'package:personal_finance_budget_tracker/app/app.router.dart';
+import 'package:stacked_services/stacked_services.dart';
 import 'package:personal_finance_budget_tracker/services/app_security_service.dart';
 import 'package:personal_finance_budget_tracker/ui/views/settings/settings_viewmodel.dart';
 import 'package:stacked/stacked.dart';
@@ -100,6 +103,17 @@ class SettingsView extends StackedView<SettingsViewModel> {
             Text(viewModel.successMessage!, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
           ],
           const SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.workspace_premium_outlined),
+              title: const Text('Premium subscription'),
+              subtitle: const Text('Monthly/yearly plans, status and restore'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => locator<NavigationService>()
+                  .navigateTo(Routes.premiumView),
+            ),
+          ),
+          const SizedBox(height: 20),
           Text('Preferences', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           Card(

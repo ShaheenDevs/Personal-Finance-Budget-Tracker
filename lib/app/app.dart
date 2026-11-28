@@ -1,5 +1,7 @@
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/services/app_security_service.dart';
+import 'package:personal_finance_budget_tracker/services/premium_entitlement_service.dart';
+import 'package:personal_finance_budget_tracker/ui/views/premium/premium_view.dart';
 import 'package:personal_finance_budget_tracker/ui/views/settings/settings_view.dart';
 import 'package:personal_finance_budget_tracker/ui/views/accounts/accounts_view.dart';
 import 'package:personal_finance_budget_tracker/ui/views/dashboard/dashboard_view.dart';
@@ -10,8 +12,6 @@ import 'package:personal_finance_budget_tracker/ui/views/reports/reports_view.da
 import 'package:stacked/stacked_annotations.dart';
 import 'package:stacked_services/stacked_services.dart';
 
-// Stacked configuration source. Regenerate locator/router with build_runner
-// when routes or registered dependencies change.
 @StackedApp(
   routes: [
     MaterialRoute(page: DashboardView, initial: true),
@@ -21,11 +21,13 @@ import 'package:stacked_services/stacked_services.dart';
     MaterialRoute(page: BudgetsView),
     MaterialRoute(page: ReportsView),
     MaterialRoute(page: SettingsView),
+    MaterialRoute(page: PremiumView),
   ],
   dependencies: [
     LazySingleton(classType: NavigationService),
     LazySingleton(classType: LocalFinanceRepository),
     LazySingleton(classType: AppSecurityService),
+    LazySingleton(classType: PremiumEntitlementService),
   ],
 )
 class App {}

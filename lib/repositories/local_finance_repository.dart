@@ -14,6 +14,23 @@ class LocalFinanceRepository {
   static const Set<String> _transactionTypes = {'income', 'expense'};
   static const Set<String> _accountTypes = {'cash', 'bank', 'wallet'};
 
+  Future<String?> getPreference(String key) async {
+    final preference = await (_database.select(_database.appPreferences)
+          ..where((row) => row.key.equals(key)))
+        .getSingleOrNull();
+    return preference?.value;
+  }
+
+  Future<void> setPreference(String key, String value) async {
+    await _database.into(_database.appPreferences).insertOnConflictUpdate(
+          AppPreferencesCompanion.insert(
+            key: key,
+            value: value,
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+  }
+
   Future<String> getDefaultCurrency() async {
     final preference = await (_database.select(_database.appPreferences)
           ..where((row) => row.key.equals('default_currency')))
