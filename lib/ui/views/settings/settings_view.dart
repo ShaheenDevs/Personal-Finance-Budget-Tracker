@@ -100,13 +100,34 @@ class SettingsView extends StackedView<SettingsViewModel> {
             Text(viewModel.successMessage!, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
           ],
           const SizedBox(height: 24),
-          Text('More settings', style: Theme.of(context).textTheme.titleLarge),
+          Text('Preferences', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          const Card(
-            child: ListTile(
-              leading: Icon(Icons.tune),
-              title: Text('Preferences and premium access'),
-              subtitle: Text('Additional settings and feature access controls are planned for the next M7 steps.'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Default currency'),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: viewModel.defaultCurrency,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      helperText: 'Used as the starting currency for new accounts.',
+                    ),
+                    items: [
+                      for (final currency in SettingsViewModel.supportedCurrencies)
+                        DropdownMenuItem(value: currency, child: Text(currency)),
+                    ],
+                    onChanged: viewModel.isBusy
+                        ? null
+                        : (value) {
+                            if (value != null) viewModel.saveDefaultCurrency(value);
+                          },
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
