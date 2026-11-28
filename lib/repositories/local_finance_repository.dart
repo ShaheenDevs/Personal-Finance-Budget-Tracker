@@ -14,6 +14,29 @@ class LocalFinanceRepository {
   static const Set<String> _transactionTypes = {'income', 'expense'};
   static const Set<String> _accountTypes = {'cash', 'bank', 'wallet'};
 
+  Future<String> getDefaultCurrency() async {
+    final preference = await (_database.select(_database.appPreferences)
+          ..where((row) => row.key.equals('default_currency')))
+        .getSingleOrNull();
+    return preference?.value ?? 'PKR';
+  }
+
+  Future<void> setDefaultCurrency(String currencyCode) async {
+    final normalized = currencyCode.trim().toUpperCase();
+    const supported = {'PKR', 'USD', 'EUR', 'GBP', 'AED'};
+    if (!supported.contains(normalized)) {
+      throw ArgumentError.value(currencyCode, 'currencyCode',
+          'Choose a supported default currency.');
+    }
+    await _database.into(_database.appPreferences).insertOnConflictUpdate(
+          AppPreferencesCompanion.insert(
+            key: 'default_currency',
+            value: normalized,
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+  }
+
   Stream<List<Account>> watchAccounts() {
     return (_database.select(_database.accounts)
           ..orderBy([(account) => OrderingTerm.asc(account.name)]))
