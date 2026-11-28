@@ -20,6 +20,7 @@ class AccountsViewModel extends BaseViewModel {
   final LocalFinanceRepository _repository;
 
   List<AccountSummary> accountSummaries = [];
+  String defaultCurrency = 'PKR';
   String? errorMessage;
 
   Future<void> initialise() => loadAccounts();
@@ -28,6 +29,7 @@ class AccountsViewModel extends BaseViewModel {
     setBusy(true);
     errorMessage = null;
     try {
+      defaultCurrency = await _repository.getDefaultCurrency();
       final accounts = await _repository.getAccounts();
       accountSummaries = await Future.wait(
         accounts.map(
