@@ -273,7 +273,7 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
     super.initState();
     final account = widget.account;
     _nameController = TextEditingController(text: account?.name ?? '');
-    _currencyController = TextEditingController(text: account?.currencyCode ?? 'PKR');
+    _currencyController = TextEditingController(text: account?.currencyCode ?? widget.viewModel.defaultCurrency);
     _openingBalanceController = TextEditingController(text: '0.00');
     _accountType = account?.accountType ?? 'cash';
   }
