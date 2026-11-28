@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/native.dart';
+import 'package:personal_finance_budget_tracker/database/app_database.dart';
+import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/services/app_security_service.dart';
 import 'package:personal_finance_budget_tracker/ui/views/settings/settings_viewmodel.dart';
 
@@ -21,11 +24,37 @@ class MemorySecureStore implements SecureKeyValueStore {
 
 void main() {
   late AppSecurityService security;
+  late AppDatabase database;
+  late LocalFinanceRepository repository;
   late SettingsViewModel viewModel;
 
   setUp(() {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    repository = LocalFinanceRepository(database);
     security = AppSecurityService(store: MemorySecureStore());
-    viewModel = SettingsViewModel(securityService: security);
+    viewModel = SettingsViewModel(
+      securityService: security,
+      repository: repository,
+    );
+  });
+
+  tearDown(() async {
+    await repository.close();
+  });
+
+  test('loads and persists the default currency preference', () async {
+    await viewModel.initialise();
+    expect(viewModel.defaultCurrency, 'PKR');
+    expect(await viewModel.saveDefaultCurrency('USD'), isTrue);
+    expect(await repository.getDefaultCurrency(), 'USD');
+
+    final reloaded = SettingsViewModel(
+      securityService: security,
+      repository: repository,
+    );
+    await reloaded.initialise();
+    expect(reloaded.defaultCurrency, 'USD');
+    expect(await reloaded.saveDefaultCurrency('XYZ'), isFalse);
   });
 
   test('loads disabled state and enables app lock with a valid PIN', () async {
