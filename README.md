@@ -81,7 +81,7 @@ The Flutter source foundation, native Android scaffold, and local database found
 - [~] Reports and charts (monthly income/expense/net totals, weekly cash-flow comparison, and category expense breakdown implemented and CI-verified)
 - ☒ Export flow (CSV/PDF share actions; CI-verified)
 - ☒ Search and filter interface (search, type/account/date filters, sort order, and clear filters; CI-verified)
-- [~] App lock setup and unlock (6-digit PIN, salted PBKDF2-SHA256 hash in Android secure storage, and automatic lock when the app backgrounds; CI verification pending)
+- ☒ App lock setup and unlock (6-digit PIN, salted PBKDF2-HMAC-SHA256 hash in Android secure storage, startup/background locking, and PIN unlock; physical Android device QA confirmed; CI run `46127552195` passed)
 - [~] Settings and local data management (app-lock controls implemented; currency, export, and local data preferences remain pending)
 - ☐ Premium feature presentation and entitlement checks
 
@@ -121,7 +121,7 @@ The Flutter source foundation, native Android scaffold, and local database found
 
 ### Settings
 - ☐ Currency and number formatting preferences
-- [~] App lock settings (PIN setup/disable and automatic background lock implemented; CI verification pending)
+- ☒ App lock settings (PIN setup/disable and automatic background lock; CI-verified)
 - ☐ Export and local data management
 - ☐ Premium entitlement display
 - ☐ Backup/sync settings only when those features exist
@@ -286,7 +286,7 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 | Budgets | ☒ Monthly/custom budgets, optional expense category, currency-specific spending totals and progress | N/A | ☒ Repository, ViewModel, and widget tests passed |
 | Recurring bills | ☒ Recurring income/expense schedule CRUD, frequency, next due date, pause/activate; no auto-posting/reminders yet | N/A | ☒ Repository, ViewModel, and widget tests passed |
 | Reports and exports | ☐ Pending | N/A | ☐ Pending |
-| App lock and settings | [~] PIN setup/unlock, secure storage, background lock, and settings controls implemented | N/A | [~] Security service, settings ViewModel, and lock-gate tests added; CI pending |
+| App lock and settings | ☒ PIN setup/unlock, secure storage, background lock, and settings controls | N/A | ☒ 52 tests passed; analyze and Android debug APK build passed in CI; physical device QA confirmed |
 | Premium separation | ☐ Pending | N/A | ☐ Pending |
 | Cloud backup and sync | ☐ Future | ☐ Future | ☐ Future |
 
@@ -298,7 +298,7 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 4. **M4 — Accounts and transaction management:** ☒ account, transaction, category, and tag repositories; Stacked screens and ViewModels; account create/edit/archive; transaction create/edit/soft-delete; category/tag create/list/rename; guarded category/tag deletion; category/tag selection; and CI tests implemented. Richer metadata management and expanded error/retry widget coverage remain future enhancements.
 5. **M5 — Budgets and recurring bills:** ☒ monthly and custom budgets with category/currency-aware spending calculations; recurring income/expense schedule CRUD, frequency and next due date, and pause/activate controls implemented and tested. Automatic transaction posting and reminder notifications remain pending.
 6. **M6 — Dashboard, reports, and exports:** ☒ M6a dashboard summaries and reports/charts (run `46027386288`) and M6b transaction search/filter/sort plus offline CSV/PDF exports (run `46030326721`) completed and CI-verified; M6b passed all 46 tests and Android debug APK build.
-7. **M7 — Security, settings, and premium separation:** M7a app-lock foundation implemented (CI pending); next add local preferences and centralized premium entitlements.
+7. **M7 — Security, settings, and premium separation:** ☒ M7a app lock complete and CI/device verified (run `46127552195`); next implement M7b local preferences, followed by M7c centralized premium entitlements.
 8. **M8 — QA and Android release preparation:** test offline behavior, data integrity, migrations, and release build.
 9. **M9 — Optional cloud phase:** only after separate approval, design and implement encrypted backup and multi-device sync.
 
@@ -310,12 +310,13 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 - Added dashboard and report ViewModel tests for current-month calculations, currency separation, date boundaries, and category totals.
 - GitHub Actions run `46027386288` passed code generation, `flutter analyze`, all 44 tests, and Android debug APK build.
 
-### 2026-11-27 — M7a secure app lock implementation (CI pending)
+### 2026-11-28 — M7a secure app lock implementation (CI-verified)
 - Added Android secure-storage-backed PIN setup and verification. The six-digit PIN is salted and derived with PBKDF2-HMAC-SHA256; plaintext PINs are never persisted.
 - Added a lock gate on app startup and when the app moves to the background, plus a PIN unlock screen.
 - Added a Settings screen to enable or disable app lock. Disabling requires the current PIN.
 - Added tests for PIN validation, hashing/verification, lock removal, settings flows, and startup/background lock behavior.
-- CI verification is pending; preferences and premium entitlements remain later M7 work.
+- GitHub Actions run `46127552195` on commit `18d15487121d75c025f1f478b908acad2a3dea20` passed dependency resolution, Drift/Stacked code generation, `flutter analyze` (`No issues found!`), all 52 tests, and `flutter build apk --debug`.
+- Physical Android device testing was confirmed successful by the user. M7a is complete; local preferences and premium entitlements remain later M7 work.
 
 ### 2026-11-27 — M6b transaction search and export (CI-verified)
 - Added local transaction search across notes, account names, category names, currency codes, and tags.
@@ -328,7 +329,7 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 ### 2026-11-27 — M6a CI verification
 - Confirmed GitHub Actions run `46027386288` on source commit `2c950ff0ce470ab8d85f7718b5a44262b558f714` completed successfully.
 - Dependency resolution, Drift/Stacked code generation, `flutter analyze`, all 44 tests, and Android debug APK build passed.
-- M6a dashboard summaries and reports/charts are complete and verified; M6b search/filter and CSV/PDF export remain pending.
+- M6a dashboard summaries and reports/charts and M6b search/filter and CSV/PDF export are complete and CI-verified.
 
 ### 2026-11-27 — M5 CI final verification
 - Confirmed GitHub Actions run `46020514249` completed successfully: dependency resolution, Drift/Stacked code generation, `flutter analyze`, all 40 tests, and Android debug APK build passed.
@@ -480,6 +481,7 @@ The logical entities and relationships are documented in Local Data Model above.
 ## Development History
 
 | Date | Milestone | Changes | Tests | Commit |
+| 2026-11-28 | M7a — App lock and security | Completed 6-digit PIN setup/verification, salted PBKDF2-HMAC-SHA256 hashing, Android secure storage, startup/background lock gate, and Settings controls; user confirmed physical-device QA | Run `46127552195`: dependency resolution, code generation, analyze (no issues), 52 tests, and Android debug APK all passed | `18d15487121d75c025f1f478b908acad2a3dea20` |
 |---|---|---|---|---|
 | 2026-11-27 | M4 — Category and tag UI | Added category/tag create/list/rename and guarded deletion, confirmation dialogs, and tests | `flutter analyze` passed; all 30 tests passed; Android debug APK built (run `46017367355`) | Source commit `911d43e469e7ac0308220296a113453392ce8fcc` (earlier implementation commits: `68efdf99`, `a63f9781`, `b6a6469c`, `a373a45a`, `87d0947d`, `8b9a18a7`, `f1f38963`) |
 | 2026-11-27 | M4 — Transaction UI and ViewModel | Added transaction list/form, create/edit/soft-delete flows, category/date/tag controls, route and dashboard link, 3 ViewModel and 2 widget tests | `flutter analyze` passed; 22 tests passed; Android debug APK built | `8a24859ac0b30043f0ffa22d2cb063da0d032d5c` (validated run `46010757058`) |
