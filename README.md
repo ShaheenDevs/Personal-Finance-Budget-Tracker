@@ -42,7 +42,7 @@ Status definitions:
 - ☐ Pending
 - [!] Blocked or requires a decision
 
-The Flutter source foundation, native Android scaffold, and local database foundation are committed. Account, transaction, category, and tag workflows are implemented. M5 budget and recurring schedule workflows are implemented and verified in CI; all 40 tests pass and the Android debug APK builds successfully.
+The Flutter source foundation, native Android scaffold, and local database foundation are committed. Account, transaction, category, tag, budget, recurring schedule, reporting/export, app-lock, and default-currency preference workflows have been implemented. The latest M7b code commit passed CI with 53 tests, clean analysis, and a successful Android debug APK build.
 
 ### Core Features
 - [~] Income transaction creation, editing, deletion, and listing (repository and Stacked UI/ViewModel implemented; tested create/update/soft-delete workflows)
@@ -82,11 +82,11 @@ The Flutter source foundation, native Android scaffold, and local database found
 - ☒ Export flow (CSV/PDF share actions; CI-verified)
 - ☒ Search and filter interface (search, type/account/date filters, sort order, and clear filters; CI-verified)
 - ☒ App lock setup and unlock (6-digit PIN, salted PBKDF2-HMAC-SHA256 hash in Android secure storage, startup/background locking, and PIN unlock; physical Android device QA confirmed; CI run `46127552195` passed)
-- [~] Settings and local data management (app-lock controls implemented; currency, export, and local data preferences remain pending)
+- [~] Settings and local data management (app-lock controls and persistent default-currency preference implemented; export and local data management preferences remain pending)
 - ☐ Premium feature presentation and entitlement checks
 
 ### Local Database
-- [~] Drift schema v1, code generation, and initial database tests pass in CI; budget and recurring repository tests added, latest CI pending; migration coverage remains pending
+- [~] Drift schema v1 and repository workflows pass CI; `app_preferences` stores the default currency; migration coverage remains pending
 - [~] Accounts table
 - [~] Categories table
 - [~] Tags table and transaction-tag join table
@@ -105,7 +105,7 @@ The Flutter source foundation, native Android scaffold, and local database found
 
 ### Authentication and Authorization
 - ☐ No registration or remote authentication for core functionality
-- ☐ Local application lock
+- ☒ Local application lock (PIN and secure-storage-backed lock gate; CI/device verified)
 - ☐ Future backup identity and authorization design — only if cloud features are approved
 
 ### Offline Functionality
@@ -120,7 +120,7 @@ The Flutter source foundation, native Android scaffold, and local database found
 - ☐ Permission-denied and notification-disabled states
 
 ### Settings
-- ☐ Currency and number formatting preferences
+- [~] Default currency preference (PKR, USD, EUR, GBP, AED) is persisted locally and used as the starting currency for new accounts; number-formatting preference remains pending
 - ☒ App lock settings (PIN setup/disable and automatic background lock; CI-verified)
 - ☐ Export and local data management
 - ☐ Premium entitlement display
@@ -286,7 +286,7 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 | Budgets | ☒ Monthly/custom budgets, optional expense category, currency-specific spending totals and progress | N/A | ☒ Repository, ViewModel, and widget tests passed |
 | Recurring bills | ☒ Recurring income/expense schedule CRUD, frequency, next due date, pause/activate; no auto-posting/reminders yet | N/A | ☒ Repository, ViewModel, and widget tests passed |
 | Reports and exports | ☐ Pending | N/A | ☐ Pending |
-| App lock and settings | ☒ PIN setup/unlock, secure storage, background lock, and settings controls | N/A | ☒ 52 tests passed; analyze and Android debug APK build passed in CI; physical device QA confirmed |
+| App lock and settings | ☒ PIN setup/unlock, secure storage, background lock, and settings controls; persistent default-currency setting added | N/A | ☒ M7a device QA confirmed; M7b code commit passed with 53 tests, clean analyze, and Android debug APK build |
 | Premium separation | ☐ Pending | N/A | ☐ Pending |
 | Cloud backup and sync | ☐ Future | ☐ Future | ☐ Future |
 
@@ -298,7 +298,7 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 4. **M4 — Accounts and transaction management:** ☒ account, transaction, category, and tag repositories; Stacked screens and ViewModels; account create/edit/archive; transaction create/edit/soft-delete; category/tag create/list/rename; guarded category/tag deletion; category/tag selection; and CI tests implemented. Richer metadata management and expanded error/retry widget coverage remain future enhancements.
 5. **M5 — Budgets and recurring bills:** ☒ monthly and custom budgets with category/currency-aware spending calculations; recurring income/expense schedule CRUD, frequency and next due date, and pause/activate controls implemented and tested. Automatic transaction posting and reminder notifications remain pending.
 6. **M6 — Dashboard, reports, and exports:** ☒ M6a dashboard summaries and reports/charts (run `46027386288`) and M6b transaction search/filter/sort plus offline CSV/PDF exports (run `46030326721`) completed and CI-verified; M6b passed all 46 tests and Android debug APK build.
-7. **M7 — Security, settings, and premium separation:** ☒ M7a app lock complete and CI/device verified (run `46127552195`); next implement M7b local preferences, followed by M7c centralized premium entitlements.
+7. **M7 — Security, settings, and premium separation:** ☒ M7a app lock complete and CI/device verified; M7b persistent default-currency preference implemented and code-CI verified (run `46144223996`, 53 tests); M7c centralized premium entitlements remains next.
 8. **M8 — QA and Android release preparation:** test offline behavior, data integrity, migrations, and release build.
 9. **M9 — Optional cloud phase:** only after separate approval, design and implement encrypted backup and multi-device sync.
 
@@ -310,13 +310,19 @@ Premium gating will be centralized in an entitlement/service layer rather than s
 - Added dashboard and report ViewModel tests for current-month calculations, currency separation, date boundaries, and category totals.
 - GitHub Actions run `46027386288` passed code generation, `flutter analyze`, all 44 tests, and Android debug APK build.
 
+### 2026-11-28 — M7b persistent default-currency preference (code-CI-verified)
+- Added local repository read/write methods backed by the existing Drift `app_preferences` table. Supported choices are PKR, USD, EUR, GBP, and AED; PKR is the fallback when no preference exists.
+- Added a Settings dropdown that loads and saves the preference. New accounts use the selected currency as their starting currency; existing account currencies are unchanged.
+- Added tests for the default value, saving and reloading a preference, and rejecting unsupported currency codes.
+- GitHub Actions run `46144223996` on commit `ec42b67a7480eee9d22f25633bc72996d3736a55` passed code generation, `flutter analyze` (`No issues found!`), all 53 tests, and `flutter build apk --debug`.
+
 ### 2026-11-28 — M7a secure app lock implementation (CI-verified)
 - Added Android secure-storage-backed PIN setup and verification. The six-digit PIN is salted and derived with PBKDF2-HMAC-SHA256; plaintext PINs are never persisted.
 - Added a lock gate on app startup and when the app moves to the background, plus a PIN unlock screen.
 - Added a Settings screen to enable or disable app lock. Disabling requires the current PIN.
 - Added tests for PIN validation, hashing/verification, lock removal, settings flows, and startup/background lock behavior.
 - GitHub Actions run `46127552195` on commit `18d15487121d75c025f1f478b908acad2a3dea20` passed dependency resolution, Drift/Stacked code generation, `flutter analyze` (`No issues found!`), all 52 tests, and `flutter build apk --debug`.
-- Physical Android device testing was confirmed successful by the user. M7a is complete; local preferences and premium entitlements remain later M7 work.
+- Physical Android device testing was confirmed successful by the user. M7a is complete; M7b default-currency preference is implemented and code-CI verified. M7c premium entitlements remains pending.
 
 ### 2026-11-27 — M6b transaction search and export (CI-verified)
 - Added local transaction search across notes, account names, category names, currency codes, and tags.
@@ -481,8 +487,9 @@ The logical entities and relationships are documented in Local Data Model above.
 ## Development History
 
 | Date | Milestone | Changes | Tests | Commit |
-| 2026-11-28 | M7a — App lock and security | Completed 6-digit PIN setup/verification, salted PBKDF2-HMAC-SHA256 hashing, Android secure storage, startup/background lock gate, and Settings controls; user confirmed physical-device QA | Run `46127552195`: dependency resolution, code generation, analyze (no issues), 52 tests, and Android debug APK all passed | `18d15487121d75c025f1f478b908acad2a3dea20` |
 |---|---|---|---|---|
+| 2026-11-28 | M7b — Local preferences | Added persistent default currency selection (PKR, USD, EUR, GBP, AED) in Drift `app_preferences`; Settings loads/saves it and new accounts use it as their initial currency | Run `46144223996`: code generation, analyze (no issues), 53 tests, and Android debug APK all passed | `ec42b67a7480eee9d22f25633bc72996d3736a55` |
+| 2026-11-28 | M7a — App lock and security | Completed 6-digit PIN setup/verification, salted PBKDF2-HMAC-SHA256 hashing, Android secure storage, startup/background lock gate, and Settings controls; user confirmed physical-device QA | Run `46127552195`: dependency resolution, code generation, analyze (no issues), 52 tests, and Android debug APK all passed | `18d15487121d75c025f1f478b908acad2a3dea20` |
 | 2026-11-27 | M4 — Category and tag UI | Added category/tag create/list/rename and guarded deletion, confirmation dialogs, and tests | `flutter analyze` passed; all 30 tests passed; Android debug APK built (run `46017367355`) | Source commit `911d43e469e7ac0308220296a113453392ce8fcc` (earlier implementation commits: `68efdf99`, `a63f9781`, `b6a6469c`, `a373a45a`, `87d0947d`, `8b9a18a7`, `f1f38963`) |
 | 2026-11-27 | M4 — Transaction UI and ViewModel | Added transaction list/form, create/edit/soft-delete flows, category/date/tag controls, route and dashboard link, 3 ViewModel and 2 widget tests | `flutter analyze` passed; 22 tests passed; Android debug APK built | `8a24859ac0b30043f0ffa22d2cb063da0d032d5c` (validated run `46010757058`) |
 | 2026-11-27 | M4 — Account UI and ViewModel | Added Stacked accounts screen, create/edit/archive form, dashboard route, loading/error/empty/retry states, four ViewModel tests, and account screen widget coverage | `flutter analyze` passed; 17 tests passed; Android debug APK built | `d2339d52c5c31929e6cb91bea82a47fbc1187175` (validated run `45889491252`) |
