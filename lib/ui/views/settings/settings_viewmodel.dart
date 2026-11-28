@@ -1,12 +1,19 @@
 import 'package:personal_finance_budget_tracker/app/app.locator.dart';
 import 'package:personal_finance_budget_tracker/services/app_security_service.dart';
+import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:stacked/stacked.dart';
 
 class SettingsViewModel extends BaseViewModel {
-  SettingsViewModel({AppSecurityService? securityService})
-      : _security = securityService ?? locator<AppSecurityService>();
+  SettingsViewModel({
+    AppSecurityService? securityService,
+    LocalFinanceRepository? repository,
+  })  : _security = securityService ?? locator<AppSecurityService>(),
+        _repository = repository ?? locator<LocalFinanceRepository>();
 
   final AppSecurityService _security;
+  final LocalFinanceRepository _repository;
+  static const supportedCurrencies = ['PKR', 'USD', 'EUR', 'GBP', 'AED'];
+  String defaultCurrency = 'PKR';
   bool lockEnabled = false;
   String? errorMessage;
   String? successMessage;
@@ -16,10 +23,31 @@ class SettingsViewModel extends BaseViewModel {
     errorMessage = null;
     try {
       lockEnabled = await _security.isLockEnabled;
+      final savedCurrency = await _repository.getDefaultCurrency();
+      defaultCurrency = supportedCurrencies.contains(savedCurrency)
+          ? savedCurrency
+          : 'PKR';
     } catch (_) {
       errorMessage = 'Could not read secure settings. Please try again.';
     } finally {
       setBusy(false);
+    }
+  }
+
+  Future<bool> saveDefaultCurrency(String currencyCode) async {
+    if (!supportedCurrencies.contains(currencyCode)) return false;
+    try {
+      await _repository.setDefaultCurrency(currencyCode);
+      defaultCurrency = currencyCode;
+      successMessage = 'Default currency saved.';
+      errorMessage = null;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      errorMessage = 'Could not save your preference. Please try again.';
+      successMessage = null;
+      notifyListeners();
+      return false;
     }
   }
 
