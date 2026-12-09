@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_finance_budget_tracker/database/app_database.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/transactions/transactions_view.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
 
 Future<void> pumpUntilFound(
   WidgetTester tester,
@@ -35,18 +36,20 @@ void main() {
     await repository.close();
   });
 
-  testWidgets('creates and displays a transaction from the transaction form', (tester) async {
+  testWidgets('creates and displays a transaction from the transaction form', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(home: TransactionsView(repository: repository)),
     );
     await pumpUntilFound(tester, find.text('No transactions yet'));
 
     await tester.tap(find.byType(FloatingActionButton));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(AppBottomSheet),
         matching: find.text('Add transaction'),
       ),
       findsOneWidget,
@@ -56,8 +59,10 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).at(0), '25.50');
     await tester.enterText(find.byType(TextFormField).at(1), 'Lunch');
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save transaction'));
     await pumpUntilFound(tester, find.text('Lunch'));
+    await tester.pumpAndSettle();
 
     expect(find.text('-PKR 25.50'), findsOneWidget);
     expect(find.textContaining('Main account'), findsOneWidget);

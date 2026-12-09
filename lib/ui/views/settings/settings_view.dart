@@ -7,6 +7,7 @@ import 'package:personal_finance_budget_tracker/app/app.router.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:personal_finance_budget_tracker/services/app_security_service.dart';
 import 'package:personal_finance_budget_tracker/ui/views/settings/settings_viewmodel.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
 import 'package:stacked/stacked.dart';
 
 class SettingsView extends StackedView<SettingsViewModel> {
@@ -23,9 +24,10 @@ class SettingsView extends StackedView<SettingsViewModel> {
 
   Future<String?> _requestPin(BuildContext context, {required bool confirm}) {
     final controller = TextEditingController();
-    return showDialog<String>(
+    return showModalBottomSheet<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      isScrollControlled: true,
+      builder: (sheetContext) => AppBottomSheet(
         title: Text(confirm ? 'Confirm current PIN' : 'Set a 6-digit PIN'),
         content: TextField(
           controller: controller,
@@ -44,11 +46,11 @@ class SettingsView extends StackedView<SettingsViewModel> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () => Navigator.pop(sheetContext),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            onPressed: () => Navigator.pop(sheetContext, controller.text),
             child: Text(confirm ? 'Turn off' : 'Enable lock'),
           ),
         ],
@@ -84,9 +86,11 @@ class SettingsView extends StackedView<SettingsViewModel> {
                       }
                     },
               title: const Text('App lock'),
-              subtitle: Text(viewModel.lockEnabled
-                  ? 'Require your PIN when you return to the app.'
-                  : 'Protect this app with a secure 6-digit PIN.'),
+              subtitle: Text(
+                viewModel.lockEnabled
+                    ? 'Require your PIN when you return to the app.'
+                    : 'Protect this app with a secure 6-digit PIN.',
+              ),
               secondary: const Icon(Icons.lock_outline),
             ),
           ),
@@ -96,11 +100,17 @@ class SettingsView extends StackedView<SettingsViewModel> {
           ],
           if (viewModel.errorMessage != null) ...[
             const SizedBox(height: 12),
-            Text(viewModel.errorMessage!, style: const TextStyle(color: Colors.red)),
+            Text(
+              viewModel.errorMessage!,
+              style: const TextStyle(color: Colors.red),
+            ),
           ],
           if (viewModel.successMessage != null) ...[
             const SizedBox(height: 12),
-            Text(viewModel.successMessage!, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+            Text(
+              viewModel.successMessage!,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
           ],
           const SizedBox(height: 24),
           Card(
@@ -109,8 +119,8 @@ class SettingsView extends StackedView<SettingsViewModel> {
               title: const Text('Premium subscription'),
               subtitle: const Text('Monthly/yearly plans, status and restore'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => locator<NavigationService>()
-                  .navigateTo(Routes.premiumView),
+              onTap: () =>
+                  locator<NavigationService>().navigateTo(Routes.premiumView),
             ),
           ),
           const SizedBox(height: 20),
@@ -128,16 +138,22 @@ class SettingsView extends StackedView<SettingsViewModel> {
                     value: viewModel.defaultCurrency,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      helperText: 'Used as the starting currency for new accounts.',
+                      helperText:
+                          'Used as the starting currency for new accounts.',
                     ),
                     items: [
-                      for (final currency in SettingsViewModel.supportedCurrencies)
-                        DropdownMenuItem(value: currency, child: Text(currency)),
+                      for (final currency
+                          in SettingsViewModel.supportedCurrencies)
+                        DropdownMenuItem(
+                          value: currency,
+                          child: Text(currency),
+                        ),
                     ],
                     onChanged: viewModel.isBusy
                         ? null
                         : (value) {
-                            if (value != null) viewModel.saveDefaultCurrency(value);
+                            if (value != null)
+                              viewModel.saveDefaultCurrency(value);
                           },
                   ),
                 ],

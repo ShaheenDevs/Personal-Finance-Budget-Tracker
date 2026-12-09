@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:personal_finance_budget_tracker/services/transaction_export_service.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
 import 'package:personal_finance_budget_tracker/app/app_theme.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/transactions/transactions_viewmodel.dart';
@@ -78,9 +79,8 @@ class TransactionsView extends StackedView<TransactionsViewModel> {
                                 ? 'Create a cash, bank, or wallet account before recording a transaction.'
                                 : 'Record your first income or expense to start tracking your activity.',
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppTheme.textSecondary,
-                                ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: AppTheme.textSecondary),
                           ),
                         ],
                       )
@@ -91,60 +91,148 @@ class TransactionsView extends StackedView<TransactionsViewModel> {
                           if (viewModel.errorMessage != null)
                             _ErrorBanner(message: viewModel.errorMessage!),
                           TextField(
-                            decoration: const InputDecoration(labelText: 'Search transactions', prefixIcon: Icon(Icons.search), border: OutlineInputBorder()),
+                            decoration: const InputDecoration(
+                              labelText: 'Search transactions',
+                              prefixIcon: Icon(Icons.search),
+                              border: OutlineInputBorder(),
+                            ),
                             onChanged: viewModel.updateSearch,
                           ),
                           const SizedBox(height: 10),
-                          Wrap(spacing: 8, runSpacing: 4, children: [
-                            for (final option in const [('all', 'All'), ('income', 'Income'), ('expense', 'Expense')])
-                              ChoiceChip(label: Text(option.$2), selected: viewModel.selectedType == option.$1, onSelected: (_) => viewModel.updateType(option.$1)),
-                            ActionChip(avatar: const Icon(Icons.date_range, size: 18), label: Text(viewModel.dateFrom == null ? 'Date range' : '${viewModel.dateFrom!.toLocal().toString().split(' ').first} – ${viewModel.dateTo!.toLocal().toString().split(' ').first}'), onPressed: () async {
-                              final range = await showDateRangePicker(context: context, firstDate: DateTime(2000), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDateRange: viewModel.dateFrom == null ? null : DateTimeRange(start: viewModel.dateFrom!, end: viewModel.dateTo!));
-                              if (range != null) viewModel.updateDateRange(start: range.start, end: range.end);
-                            }),
-                            ActionChip(avatar: Icon(viewModel.newestFirst ? Icons.south : Icons.north, size: 18), label: Text(viewModel.newestFirst ? 'Newest' : 'Oldest'), onPressed: viewModel.toggleSortOrder),
-                            ActionChip(label: const Text('Clear filters'), onPressed: viewModel.clearFilters),
-                          ]),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              for (final option in const [
+                                ('all', 'All'),
+                                ('income', 'Income'),
+                                ('expense', 'Expense'),
+                              ])
+                                ChoiceChip(
+                                  label: Text(option.$2),
+                                  selected: viewModel.selectedType == option.$1,
+                                  onSelected: (_) =>
+                                      viewModel.updateType(option.$1),
+                                ),
+                              ActionChip(
+                                avatar: const Icon(Icons.date_range, size: 18),
+                                label: Text(
+                                  viewModel.dateFrom == null
+                                      ? 'Date range'
+                                      : '${viewModel.dateFrom!.toLocal().toString().split(' ').first} – ${viewModel.dateTo!.toLocal().toString().split(' ').first}',
+                                ),
+                                onPressed: () async {
+                                  final range = await showDateRangePicker(
+                                    context: context,
+                                    firstDate: DateTime(2000),
+                                    lastDate: DateTime.now().add(
+                                      const Duration(days: 3650),
+                                    ),
+                                    initialDateRange: viewModel.dateFrom == null
+                                        ? null
+                                        : DateTimeRange(
+                                            start: viewModel.dateFrom!,
+                                            end: viewModel.dateTo!,
+                                          ),
+                                  );
+                                  if (range != null)
+                                    viewModel.updateDateRange(
+                                      start: range.start,
+                                      end: range.end,
+                                    );
+                                },
+                              ),
+                              ActionChip(
+                                avatar: Icon(
+                                  viewModel.newestFirst
+                                      ? Icons.south
+                                      : Icons.north,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  viewModel.newestFirst ? 'Newest' : 'Oldest',
+                                ),
+                                onPressed: viewModel.toggleSortOrder,
+                              ),
+                              ActionChip(
+                                label: const Text('Clear filters'),
+                                onPressed: viewModel.clearFilters,
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
                             value: viewModel.selectedAccountId,
-                            decoration: const InputDecoration(labelText: 'Account', border: OutlineInputBorder(), isDense: true),
+                            decoration: const InputDecoration(
+                              labelText: 'Account',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
                             items: [
-                              const DropdownMenuItem<String>(value: null, child: Text('All accounts')),
-                              for (final account in viewModel.accounts) DropdownMenuItem(value: account.id, child: Text(account.name)),
+                              const DropdownMenuItem<String>(
+                                value: null,
+                                child: Text('All accounts'),
+                              ),
+                              for (final account in viewModel.accounts)
+                                DropdownMenuItem(
+                                  value: account.id,
+                                  child: Text(account.name),
+                                ),
                             ],
                             onChanged: viewModel.updateAccount,
                           ),
                           const SizedBox(height: 10),
-                          Row(children: [
-                            Expanded(child: OutlinedButton.icon(onPressed: () => _exportCsv(context, viewModel), icon: const Icon(Icons.table_view), label: const Text('Export CSV'))),
-                            const SizedBox(width: 8),
-                            Expanded(child: OutlinedButton.icon(onPressed: () => _exportPdf(context, viewModel), icon: const Icon(Icons.picture_as_pdf), label: const Text('Export PDF'))),
-                          ]),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _exportCsv(context, viewModel),
+                                  icon: const Icon(Icons.table_view),
+                                  label: const Text('Export CSV'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _exportPdf(context, viewModel),
+                                  icon: const Icon(Icons.picture_as_pdf),
+                                  label: const Text('Export PDF'),
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             '${viewModel.filteredTransactionItems.length} transactions',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 12),
                           if (viewModel.filteredTransactionItems.isEmpty)
-                            const Padding(padding: EdgeInsets.all(24), child: Text('No transactions match these filters.')),
+                            const Padding(
+                              padding: EdgeInsets.all(24),
+                              child: Text(
+                                'No transactions match these filters.',
+                              ),
+                            ),
                           for (final item in viewModel.filteredTransactionItems)
                             _TransactionCard(
                               item: item,
                               viewModel: viewModel,
-                              onEdit: viewModel.accounts.any(
-                                (account) =>
-                                    account.id == item.transaction.accountId &&
-                                    !account.archived,
-                              )
+                              onEdit:
+                                  viewModel.accounts.any(
+                                    (account) =>
+                                        account.id ==
+                                            item.transaction.accountId &&
+                                        !account.archived,
+                                  )
                                   ? () => _showTransactionForm(
-                                        context,
-                                        viewModel,
-                                        item: item,
-                                      )
+                                      context,
+                                      viewModel,
+                                      item: item,
+                                    )
                                   : null,
                               onDelete: () =>
                                   _confirmDelete(context, viewModel, item),
@@ -156,34 +244,60 @@ class TransactionsView extends StackedView<TransactionsViewModel> {
     );
   }
 
-  Future<void> _exportCsv(BuildContext context, TransactionsViewModel viewModel) async {
+  Future<void> _exportCsv(
+    BuildContext context,
+    TransactionsViewModel viewModel,
+  ) async {
     try {
-      final csv = const TransactionExportService().buildCsv(viewModel.filteredTransactionItems);
-      await SharePlus.instance.share(ShareParams(files: [XFile.fromData(utf8.encode(csv), mimeType: 'text/csv', name: 'transactions.csv')], subject: 'Transaction export'));
+      final csv = const TransactionExportService().buildCsv(
+        viewModel.filteredTransactionItems,
+      );
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              utf8.encode(csv),
+              mimeType: 'text/csv',
+              name: 'transactions.csv',
+            ),
+          ],
+          subject: 'Transaction export',
+        ),
+      );
     } catch (_) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not export the CSV file.')));
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not export the CSV file.')),
+        );
     }
   }
 
-  Future<void> _exportPdf(BuildContext context, TransactionsViewModel viewModel) async {
+  Future<void> _exportPdf(
+    BuildContext context,
+    TransactionsViewModel viewModel,
+  ) async {
     try {
-      final bytes = await const TransactionExportService().buildPdf(viewModel.filteredTransactionItems);
+      final bytes = await const TransactionExportService().buildPdf(
+        viewModel.filteredTransactionItems,
+      );
       await Printing.sharePdf(bytes: bytes, filename: 'transactions.pdf');
     } catch (_) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not export the PDF file.')));
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not export the PDF file.')),
+        );
     }
   }
+
   Future<void> _showTransactionForm(
     BuildContext context,
     TransactionsViewModel viewModel, {
     TransactionListItem? item,
   }) async {
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (_) => _TransactionFormDialog(
-        viewModel: viewModel,
-        item: item,
-      ),
+      isScrollControlled: true,
+      builder: (_) => _TransactionFormDialog(viewModel: viewModel, item: item),
     );
   }
 
@@ -192,28 +306,28 @@ class TransactionsView extends StackedView<TransactionsViewModel> {
     TransactionsViewModel viewModel,
     TransactionListItem item,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      isScrollControlled: true,
+      builder: (sheetContext) => AppBottomSheet(
         title: const Text('Delete transaction?'),
         content: const Text(
           'This transaction will be removed from normal views. Its record is retained locally as a soft-deleted item.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(sheetContext, false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(sheetContext, true),
             child: const Text('Delete'),
           ),
         ],
       ),
     );
     if (confirmed == true) {
-      final success =
-          await viewModel.deleteTransaction(item.transaction.id);
+      final success = await viewModel.deleteTransaction(item.transaction.id);
       if (context.mounted && !success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -244,8 +358,14 @@ class _TransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final transaction = item.transaction;
     final income = transaction.transactionType == 'income';
-    final color = income ? AppTheme.primary : Theme.of(context).colorScheme.error;
-    final date = transaction.transactionDate.toLocal().toString().split(' ').first;
+    final color = income
+        ? AppTheme.primary
+        : Theme.of(context).colorScheme.error;
+    final date = transaction.transactionDate
+        .toLocal()
+        .toString()
+        .split(' ')
+        .first;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -274,9 +394,9 @@ class _TransactionCard extends StatelessWidget {
             Text(
               '${income ? '+' : '-'}${viewModel.formatAmount(transaction.currencyCode, transaction.amountMinorUnits)}',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             PopupMenuButton<String>(
               tooltip: 'Transaction actions',
@@ -298,10 +418,7 @@ class _TransactionCard extends StatelessWidget {
 }
 
 class _TransactionFormDialog extends StatefulWidget {
-  const _TransactionFormDialog({
-    required this.viewModel,
-    this.item,
-  });
+  const _TransactionFormDialog({required this.viewModel, this.item});
 
   final TransactionsViewModel viewModel;
   final TransactionListItem? item;
@@ -328,7 +445,8 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     super.initState();
     final item = widget.item;
     final transaction = item?.transaction;
-    _accountId = transaction?.accountId ??
+    _accountId =
+        transaction?.accountId ??
         (widget.viewModel.activeAccounts.isEmpty
             ? null
             : widget.viewModel.activeAccounts.first.id);
@@ -379,9 +497,10 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
     final categories = widget.viewModel.categories
         .where((category) => category.transactionType == _transactionType)
         .toList();
-    final selectedCategoryExists =
-        categories.any((category) => category.id == _categoryId);
-    return AlertDialog(
+    final selectedCategoryExists = categories.any(
+      (category) => category.id == _categoryId,
+    );
+    return AppBottomSheet(
       title: Text(_isEditing ? 'Edit transaction' : 'Add transaction'),
       content: SizedBox(
         width: 420,
@@ -398,7 +517,9 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                       .map(
                         (account) => DropdownMenuItem(
                           value: account.id,
-                          child: Text('${account.name} • ${account.currencyCode}'),
+                          child: Text(
+                            '${account.name} • ${account.currencyCode}',
+                          ),
                         ),
                       )
                       .toList(),
@@ -429,7 +550,9 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _amountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Amount',
                     hintText: '0.00',
@@ -444,7 +567,9 @@ class _TransactionFormDialogState extends State<_TransactionFormDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String?>(
                   value: selectedCategoryExists ? _categoryId : null,
-                  decoration: const InputDecoration(labelText: 'Category (optional)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Category (optional)',
+                  ),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,

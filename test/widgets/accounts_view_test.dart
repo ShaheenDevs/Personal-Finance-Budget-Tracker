@@ -30,7 +30,9 @@ void main() {
     await repository.close();
   });
 
-  testWidgets('shows account balance and creates a new account', (tester) async {
+  testWidgets('shows account balance and creates a new account', (
+    tester,
+  ) async {
     await repository.createAccount(
       name: 'Main cash',
       accountType: 'cash',
@@ -46,17 +48,20 @@ void main() {
     expect(find.text('PKR 1200.00'), findsOneWidget);
 
     await tester.tap(find.text('Add account'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Savings');
     await tester.enterText(find.byType(TextFormField).at(1), 'PKR');
     await tester.enterText(find.byType(TextFormField).at(2), '125.00');
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Create account'));
     await pumpUntilFound(tester, find.text('Savings'));
 
     expect(find.text('PKR 125.00'), findsOneWidget);
   });
 
-  testWidgets('archives an account while retaining it in the account list', (tester) async {
+  testWidgets('archives an account while retaining it in the account list', (
+    tester,
+  ) async {
     await repository.createAccount(
       name: 'Old wallet',
       accountType: 'wallet',

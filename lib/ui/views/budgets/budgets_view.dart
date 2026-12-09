@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/budgets/budgets_viewmodel.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
 import 'package:stacked/stacked.dart';
 
 class BudgetsView extends StackedView<BudgetsViewModel> {
@@ -18,11 +19,18 @@ class BudgetsView extends StackedView<BudgetsViewModel> {
   void onViewModelReady(BudgetsViewModel viewModel) => viewModel.initialise();
 
   @override
-  Widget builder(BuildContext context, BudgetsViewModel viewModel, Widget? child) {
+  Widget builder(
+    BuildContext context,
+    BudgetsViewModel viewModel,
+    Widget? child,
+  ) {
     return Scaffold(
       appBar: AppBar(title: const Text('Budgets & recurring')),
       body: SafeArea(
-        child: viewModel.isBusy && viewModel.budgets.isEmpty && viewModel.recurringItems.isEmpty
+        child:
+            viewModel.isBusy &&
+                viewModel.budgets.isEmpty &&
+                viewModel.recurringItems.isEmpty
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: viewModel.loadData,
@@ -34,38 +42,51 @@ class BudgetsView extends StackedView<BudgetsViewModel> {
                       _ErrorMessage(message: viewModel.errorMessage!),
                     _SectionHeading(
                       title: 'Budgets',
-                      subtitle: 'Track spending against monthly or custom limits',
+                      subtitle:
+                          'Track spending against monthly or custom limits',
                       actionLabel: 'Add budget',
                       onAdd: viewModel.activeAccounts.isEmpty
                           ? null
                           : () => _showBudgetDialog(context, viewModel),
                     ),
                     if (viewModel.budgets.isEmpty)
-                      const _EmptySection(message: 'No budgets yet. Add a budget to set a spending limit.')
+                      const _EmptySection(
+                        message:
+                            'No budgets yet. Add a budget to set a spending limit.',
+                      )
                     else
                       for (final item in viewModel.budgets)
                         _BudgetCard(
                           item: item,
                           viewModel: viewModel,
-                          onEdit: () => _showBudgetDialog(context, viewModel, item: item),
+                          onEdit: () =>
+                              _showBudgetDialog(context, viewModel, item: item),
                         ),
                     const SizedBox(height: 24),
                     _SectionHeading(
                       title: 'Recurring transactions',
-                      subtitle: 'Scheduled income and expenses (not posted automatically)',
+                      subtitle:
+                          'Scheduled income and expenses (not posted automatically)',
                       actionLabel: 'Add schedule',
                       onAdd: viewModel.activeAccounts.isEmpty
                           ? null
                           : () => _showRecurringDialog(context, viewModel),
                     ),
                     if (viewModel.recurringItems.isEmpty)
-                      const _EmptySection(message: 'No recurring schedules yet. Add rent, bills, salary, or other regular entries.')
+                      const _EmptySection(
+                        message:
+                            'No recurring schedules yet. Add rent, bills, salary, or other regular entries.',
+                      )
                     else
                       for (final item in viewModel.recurringItems)
                         _RecurringCard(
                           item: item,
                           viewModel: viewModel,
-                          onEdit: () => _showRecurringDialog(context, viewModel, item: item),
+                          onEdit: () => _showRecurringDialog(
+                            context,
+                            viewModel,
+                            item: item,
+                          ),
                         ),
                   ],
                 ),
@@ -79,12 +100,10 @@ class BudgetsView extends StackedView<BudgetsViewModel> {
     BudgetsViewModel viewModel, {
     BudgetListItem? item,
   }) async {
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (_) => _BudgetFormDialog(
-        viewModel: viewModel,
-        item: item,
-      ),
+      isScrollControlled: true,
+      builder: (_) => _BudgetFormDialog(viewModel: viewModel, item: item),
     );
   }
 
@@ -93,12 +112,10 @@ class BudgetsView extends StackedView<BudgetsViewModel> {
     BudgetsViewModel viewModel, {
     RecurringListItem? item,
   }) async {
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (_) => _RecurringFormDialog(
-        viewModel: viewModel,
-        item: item,
-      ),
+      isScrollControlled: true,
+      builder: (_) => _RecurringFormDialog(viewModel: viewModel, item: item),
     );
   }
 }
@@ -118,26 +135,26 @@ class _SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Theme.of(context).textTheme.titleLarge),
-                  Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ),
-            ),
-            TextButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: Text(actionLabel),
-            ),
-          ],
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
         ),
-      );
+        TextButton.icon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.add),
+          label: Text(actionLabel),
+        ),
+      ],
+    ),
+  );
 }
 
 class _BudgetCard extends StatelessWidget {
@@ -169,14 +186,19 @@ class _BudgetCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(item.categoryName ?? 'All expenses',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    item.categoryName ?? 'All expenses',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 PopupMenuButton<String>(
                   onSelected: (value) async {
                     if (value == 'edit') onEdit();
                     if (value == 'delete') {
-                      final confirmed = await _confirmDelete(context, 'Delete this budget?');
+                      final confirmed = await _confirmDelete(
+                        context,
+                        'Delete this budget?',
+                      );
                       if (!context.mounted) return;
                       if (confirmed) await viewModel.deleteBudget(budget.id);
                     }
@@ -193,20 +215,30 @@ class _BudgetCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(viewModel.formatAmount(budget.currencyCode, item.spentMinorUnits)),
-                Text('of ${viewModel.formatAmount(budget.currencyCode, budget.amountMinorUnits)}'),
+                Text(
+                  viewModel.formatAmount(
+                    budget.currencyCode,
+                    item.spentMinorUnits,
+                  ),
+                ),
+                Text(
+                  'of ${viewModel.formatAmount(budget.currencyCode, budget.amountMinorUnits)}',
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            LinearProgressIndicator(value: percent, color: exceeded ? Colors.red : null),
+            LinearProgressIndicator(
+              value: percent,
+              color: exceeded ? Colors.red : null,
+            ),
             const SizedBox(height: 6),
             Text(
               exceeded
                   ? 'Over budget by ${viewModel.formatAmount(budget.currencyCode, -item.remainingMinorUnits)}'
                   : '${viewModel.formatAmount(budget.currencyCode, item.remainingMinorUnits)} remaining',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: exceeded ? Colors.red : null,
-                  ),
+                color: exceeded ? Colors.red : null,
+              ),
             ),
           ],
         ),
@@ -233,11 +265,16 @@ class _RecurringCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         leading: CircleAvatar(
-          child: Icon(row.transactionType == 'expense'
-              ? Icons.south_west
-              : Icons.north_east),
+          child: Icon(
+            row.transactionType == 'expense'
+                ? Icons.south_west
+                : Icons.north_east,
+          ),
         ),
-        title: Text(item.categoryName ?? (row.transactionType == 'expense' ? 'Expense' : 'Income')),
+        title: Text(
+          item.categoryName ??
+              (row.transactionType == 'expense' ? 'Expense' : 'Income'),
+        ),
         subtitle: Text(
           '${row.frequency[0].toUpperCase()}${row.frequency.substring(1)} · ${item.accountName} · Due ${_date(row.nextDueDate)} · ${row.isActive ? 'Active' : 'Paused'}',
         ),
@@ -304,7 +341,8 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
           : (budget.amountMinorUnits / 100).toStringAsFixed(2),
     );
     _categoryId = budget?.categoryId;
-    _currencyCode = budget?.currencyCode ??
+    _currencyCode =
+        budget?.currencyCode ??
         widget.viewModel.activeAccounts.first.currencyCode;
     _periodType = budget?.periodType ?? 'monthly';
     _startDate = budget?.startDate ?? DateTime.now();
@@ -345,7 +383,10 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
       setState(() => _error = 'Select an end date for the custom period.');
       return;
     }
-    setState(() { _saving = true; _error = null; });
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final success = await widget.viewModel.saveBudget(
       id: widget.item?.budget.id,
       categoryId: _categoryId,
@@ -359,86 +400,106 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
     if (success) {
       Navigator.pop(context);
     } else {
-      setState(() { _saving = false; _error = widget.viewModel.errorMessage; });
+      setState(() {
+        _saving = false;
+        _error = widget.viewModel.errorMessage;
+      });
     }
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.item == null ? 'Create budget' : 'Edit budget'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Budget amount', prefixText: ''),
+  Widget build(BuildContext context) => AppBottomSheet(
+    title: Text(widget.item == null ? 'Create budget' : 'Edit budget'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _amountController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Budget amount',
+              prefixText: '',
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String?>(
+            value: _categoryId,
+            decoration: const InputDecoration(labelText: 'Category (optional)'),
+            items: [
+              const DropdownMenuItem<String?>(
+                value: null,
+                child: Text('All expenses'),
               ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String?>(
-                value: _categoryId,
-                decoration: const InputDecoration(labelText: 'Category (optional)'),
-                items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('All expenses')),
-                  for (final category in widget.viewModel.expenseCategories)
-                    DropdownMenuItem<String?>(value: category.id, child: Text(category.name)),
-                ],
-                onChanged: (value) => setState(() => _categoryId = value),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: _currencyCode,
-                decoration: const InputDecoration(labelText: 'Currency'),
-                items: widget.viewModel.accounts
-                    .map((account) => account.currencyCode)
-                    .toSet()
-                    .map((code) => DropdownMenuItem(value: code, child: Text(code)))
-                    .toList(),
-                onChanged: (value) => setState(() => _currencyCode = value!),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: _periodType,
-                decoration: const InputDecoration(labelText: 'Period'),
-                items: const [
-                  DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
-                  DropdownMenuItem(value: 'custom', child: Text('Custom range')),
-                ],
-                onChanged: (value) => setState(() => _periodType = value!),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Start date'),
-                subtitle: Text(_date(_startDate)),
-                trailing: IconButton(
-                  onPressed: () => _pickDate(end: false),
-                  icon: const Icon(Icons.calendar_month),
-                ),
-              ),
-              if (_periodType == 'custom')
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('End date'),
-                  subtitle: Text(_endDate == null ? 'Select end date' : _date(_endDate!)),
-                  trailing: IconButton(
-                    onPressed: () => _pickDate(end: true),
-                    icon: const Icon(Icons.calendar_month),
-                  ),
-                ),
-              if (_error != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(_error!, style: const TextStyle(color: Colors.red)),
+              for (final category in widget.viewModel.expenseCategories)
+                DropdownMenuItem<String?>(
+                  value: category.id,
+                  child: Text(category.name),
                 ),
             ],
+            onChanged: (value) => setState(() => _categoryId = value),
           ),
-        ),
-        actions: [
-          TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Saving…' : 'Save')),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: _currencyCode,
+            decoration: const InputDecoration(labelText: 'Currency'),
+            items: widget.viewModel.accounts
+                .map((account) => account.currencyCode)
+                .toSet()
+                .map((code) => DropdownMenuItem(value: code, child: Text(code)))
+                .toList(),
+            onChanged: (value) => setState(() => _currencyCode = value!),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: _periodType,
+            decoration: const InputDecoration(labelText: 'Period'),
+            items: const [
+              DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
+              DropdownMenuItem(value: 'custom', child: Text('Custom range')),
+            ],
+            onChanged: (value) => setState(() => _periodType = value!),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Start date'),
+            subtitle: Text(_date(_startDate)),
+            trailing: IconButton(
+              onPressed: () => _pickDate(end: false),
+              icon: const Icon(Icons.calendar_month),
+            ),
+          ),
+          if (_periodType == 'custom')
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('End date'),
+              subtitle: Text(
+                _endDate == null ? 'Select end date' : _date(_endDate!),
+              ),
+              trailing: IconButton(
+                onPressed: () => _pickDate(end: true),
+                icon: const Icon(Icons.calendar_month),
+              ),
+            ),
+          if (_error != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(_error!, style: const TextStyle(color: Colors.red)),
+            ),
         ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: _saving ? null : () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: _saving ? null : _save,
+        child: Text(_saving ? 'Saving…' : 'Save'),
+      ),
+    ],
+  );
 }
 
 class _RecurringFormDialog extends StatefulWidget {
@@ -496,7 +557,10 @@ class _RecurringFormDialogState extends State<_RecurringFormDialog> {
       setState(() => _error = 'Enter a valid amount greater than zero.');
       return;
     }
-    setState(() { _saving = true; _error = null; });
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final success = await widget.viewModel.saveRecurring(
       id: widget.item?.recurring.id,
       accountId: _accountId,
@@ -510,7 +574,10 @@ class _RecurringFormDialogState extends State<_RecurringFormDialog> {
     if (success) {
       Navigator.pop(context);
     } else {
-      setState(() { _saving = false; _error = widget.viewModel.errorMessage; });
+      setState(() {
+        _saving = false;
+        _error = widget.viewModel.errorMessage;
+      });
     }
   }
 
@@ -519,8 +586,12 @@ class _RecurringFormDialogState extends State<_RecurringFormDialog> {
     final categories = widget.viewModel.categories
         .where((category) => category.transactionType == _type)
         .toList();
-    return AlertDialog(
-      title: Text(widget.item == null ? 'Add recurring transaction' : 'Edit recurring transaction'),
+    return AppBottomSheet(
+      title: Text(
+        widget.item == null
+            ? 'Add recurring transaction'
+            : 'Edit recurring transaction',
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -532,12 +603,17 @@ class _RecurringFormDialogState extends State<_RecurringFormDialog> {
                 DropdownMenuItem(value: 'expense', child: Text('Expense')),
                 DropdownMenuItem(value: 'income', child: Text('Income')),
               ],
-              onChanged: (value) => setState(() { _type = value!; _categoryId = null; }),
+              onChanged: (value) => setState(() {
+                _type = value!;
+                _categoryId = null;
+              }),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(labelText: 'Amount'),
             ),
             const SizedBox(height: 12),
@@ -545,21 +621,33 @@ class _RecurringFormDialogState extends State<_RecurringFormDialog> {
               value: _accountId,
               decoration: const InputDecoration(labelText: 'Account'),
               items: widget.viewModel.accounts
-                  .map((account) => DropdownMenuItem(
-                        value: account.id,
-                        child: Text('${account.name} · ${account.currencyCode}${account.archived ? ' (archived)' : ''}'),
-                      ))
+                  .map(
+                    (account) => DropdownMenuItem(
+                      value: account.id,
+                      child: Text(
+                        '${account.name} · ${account.currencyCode}${account.archived ? ' (archived)' : ''}',
+                      ),
+                    ),
+                  )
                   .toList(),
               onChanged: (value) => setState(() => _accountId = value!),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
               value: _categoryId,
-              decoration: const InputDecoration(labelText: 'Category (optional)'),
+              decoration: const InputDecoration(
+                labelText: 'Category (optional)',
+              ),
               items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('No category')),
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('No category'),
+                ),
                 for (final category in categories)
-                  DropdownMenuItem<String?>(value: category.id, child: Text(category.name)),
+                  DropdownMenuItem<String?>(
+                    value: category.id,
+                    child: Text(category.name),
+                  ),
               ],
               onChanged: (value) => setState(() => _categoryId = value),
             ),
@@ -579,7 +667,10 @@ class _RecurringFormDialogState extends State<_RecurringFormDialog> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Next due date'),
               subtitle: Text(_date(_dueDate)),
-              trailing: IconButton(onPressed: _pickDate, icon: const Icon(Icons.calendar_month)),
+              trailing: IconButton(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.calendar_month),
+              ),
             ),
             if (_error != null)
               Align(
@@ -590,8 +681,14 @@ class _RecurringFormDialogState extends State<_RecurringFormDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Saving…' : 'Save')),
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'Saving…' : 'Save'),
+        ),
       ],
     );
   }
@@ -603,11 +700,11 @@ class _EmptySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Text(message, textAlign: TextAlign.center),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Text(message, textAlign: TextAlign.center),
+    ),
+  );
 }
 
 class _ErrorMessage extends StatelessWidget {
@@ -616,27 +713,25 @@ class _ErrorMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: Theme.of(context).colorScheme.errorContainer,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(message),
-        ),
-      );
+    color: Theme.of(context).colorScheme.errorContainer,
+    child: Padding(padding: const EdgeInsets.all(12), child: Text(message)),
+  );
 }
 
 Future<bool> _confirmDelete(BuildContext context, String message) async {
-  return await showDialog<bool>(
+  return await showModalBottomSheet<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        isScrollControlled: true,
+        builder: (sheetContext) => AppBottomSheet(
           title: const Text('Confirm deletion'),
           content: Text(message),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
+              onPressed: () => Navigator.pop(sheetContext, false),
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
+              onPressed: () => Navigator.pop(sheetContext, true),
               child: const Text('Delete'),
             ),
           ],
@@ -653,9 +748,7 @@ int? _parseMinorUnits(String input) {
   final parts = normalized.split('.');
   final whole = int.tryParse(parts.first);
   if (whole == null) return null;
-  final fraction = parts.length == 1
-      ? 0
-      : int.parse(parts[1].padRight(2, '0'));
+  final fraction = parts.length == 1 ? 0 : int.parse(parts[1].padRight(2, '0'));
   return whole * 100 + fraction;
 }
 

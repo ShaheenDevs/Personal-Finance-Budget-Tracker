@@ -4,6 +4,7 @@ import 'package:personal_finance_budget_tracker/database/app_database.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/accounts/accounts_viewmodel.dart';
 import 'package:stacked/stacked.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
 
 class AccountsView extends StackedView<AccountsViewModel> {
   const AccountsView({super.key, this.repository});
@@ -66,9 +67,8 @@ class AccountsView extends StackedView<AccountsViewModel> {
                           Text(
                             'Add a cash, bank, or wallet account to start tracking your money.',
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppTheme.textSecondary,
-                                ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: AppTheme.textSecondary),
                           ),
                         ],
                       )
@@ -80,9 +80,8 @@ class AccountsView extends StackedView<AccountsViewModel> {
                             _ErrorBanner(message: viewModel.errorMessage!),
                           Text(
                             'Your money accounts',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 12),
                           for (final summary in viewModel.accountSummaries)
@@ -94,8 +93,11 @@ class AccountsView extends StackedView<AccountsViewModel> {
                                 viewModel,
                                 account: summary.account,
                               ),
-                              onArchive: () =>
-                                  _confirmArchive(context, viewModel, summary.account),
+                              onArchive: () => _confirmArchive(
+                                context,
+                                viewModel,
+                                summary.account,
+                              ),
                             ),
                         ],
                       ),
@@ -109,12 +111,11 @@ class AccountsView extends StackedView<AccountsViewModel> {
     AccountsViewModel viewModel, {
     Account? account,
   }) async {
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (_) => _AccountFormDialog(
-        viewModel: viewModel,
-        account: account,
-      ),
+      isScrollControlled: true,
+      builder: (_) =>
+          _AccountFormDialog(viewModel: viewModel, account: account),
     );
   }
 
@@ -123,20 +124,21 @@ class AccountsView extends StackedView<AccountsViewModel> {
     AccountsViewModel viewModel,
     Account account,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      isScrollControlled: true,
+      builder: (sheetContext) => AppBottomSheet(
         title: const Text('Archive account?'),
         content: Text(
           '“${account.name}” will be hidden from new transaction entry. Its existing transactions and balance history will remain saved.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(sheetContext, false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(sheetContext, true),
             child: const Text('Archive'),
           ),
         ],
@@ -146,7 +148,11 @@ class AccountsView extends StackedView<AccountsViewModel> {
       final success = await viewModel.archiveAccount(account.id);
       if (context.mounted && !success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(viewModel.errorMessage ?? 'Could not archive account.')),
+          SnackBar(
+            content: Text(
+              viewModel.errorMessage ?? 'Could not archive account.',
+            ),
+          ),
         );
       }
     }
@@ -195,15 +201,15 @@ class _AccountCard extends StatelessWidget {
                   Text(
                     account.name,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${account.accountType.toUpperCase()} • ${account.currencyCode}',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: AppTheme.textSecondary,
-                        ),
+                      color: AppTheme.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -212,16 +218,19 @@ class _AccountCard extends StatelessWidget {
                       summary.balanceMinorUnits,
                     ),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: summary.balanceMinorUnits < 0
-                              ? Theme.of(context).colorScheme.error
-                              : AppTheme.primary,
-                        ),
+                      fontWeight: FontWeight.w700,
+                      color: summary.balanceMinorUnits < 0
+                          ? Theme.of(context).colorScheme.error
+                          : AppTheme.primary,
+                    ),
                   ),
                   if (archived)
                     const Padding(
                       padding: EdgeInsets.only(top: 4),
-                      child: Text('Archived', style: TextStyle(color: AppTheme.textSecondary)),
+                      child: Text(
+                        'Archived',
+                        style: TextStyle(color: AppTheme.textSecondary),
+                      ),
                     ),
                 ],
               ),
@@ -246,10 +255,7 @@ class _AccountCard extends StatelessWidget {
 }
 
 class _AccountFormDialog extends StatefulWidget {
-  const _AccountFormDialog({
-    required this.viewModel,
-    this.account,
-  });
+  const _AccountFormDialog({required this.viewModel, this.account});
 
   final AccountsViewModel viewModel;
   final Account? account;
@@ -273,7 +279,9 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
     super.initState();
     final account = widget.account;
     _nameController = TextEditingController(text: account?.name ?? '');
-    _currencyController = TextEditingController(text: account?.currencyCode ?? widget.viewModel.defaultCurrency);
+    _currencyController = TextEditingController(
+      text: account?.currencyCode ?? widget.viewModel.defaultCurrency,
+    );
     _openingBalanceController = TextEditingController(text: '0.00');
     _accountType = account?.accountType ?? 'cash';
   }
@@ -288,8 +296,11 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final openingBalance = double.tryParse(_openingBalanceController.text.trim());
-    if (!_isEditing && (openingBalance == null || !openingBalance.isFinite)) return;
+    final openingBalance = double.tryParse(
+      _openingBalanceController.text.trim(),
+    );
+    if (!_isEditing && (openingBalance == null || !openingBalance.isFinite))
+      return;
 
     setState(() => _saving = true);
     final success = await widget.viewModel.saveAccount(
@@ -297,8 +308,9 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
       name: _nameController.text,
       accountType: _accountType,
       currencyCode: _currencyController.text,
-      openingBalanceMinorUnits:
-          _isEditing ? 0 : (openingBalance! * 100).round(),
+      openingBalanceMinorUnits: _isEditing
+          ? 0
+          : (openingBalance! * 100).round(),
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -312,7 +324,7 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
   @override
   Widget build(BuildContext context) {
     final error = widget.viewModel.errorMessage;
-    return AlertDialog(
+    return AppBottomSheet(
       title: Text(_isEditing ? 'Edit account' : 'Add account'),
       content: Form(
         key: _formKey,
@@ -336,7 +348,10 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
                 items: const [
                   DropdownMenuItem(value: 'cash', child: Text('Cash')),
                   DropdownMenuItem(value: 'bank', child: Text('Bank')),
-                  DropdownMenuItem(value: 'wallet', child: Text('Digital wallet')),
+                  DropdownMenuItem(
+                    value: 'wallet',
+                    child: Text('Digital wallet'),
+                  ),
                 ],
                 onChanged: _saving
                     ? null
@@ -354,7 +369,8 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
                   hintText: 'PKR',
                   counterText: '',
                 ),
-                validator: (value) => value == null ||
+                validator: (value) =>
+                    value == null ||
                         !RegExp(r'^[A-Za-z]{3}$').hasMatch(value.trim())
                     ? 'Enter a 3-letter code'
                     : null,
@@ -363,7 +379,10 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _openingBalanceController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                    signed: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Opening balance',
                     prefixText: '',
@@ -382,7 +401,9 @@ class _AccountFormDialogState extends State<_AccountFormDialog> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     error,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
               ],

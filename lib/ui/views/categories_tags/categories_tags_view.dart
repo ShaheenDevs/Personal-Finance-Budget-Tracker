@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:personal_finance_budget_tracker/app/app_theme.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/categories_tags/categories_tags_viewmodel.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
 import 'package:stacked/stacked.dart';
 
 class CategoriesTagsView extends StackedView<CategoriesTagsViewModel> {
@@ -27,7 +28,10 @@ class CategoriesTagsView extends StackedView<CategoriesTagsViewModel> {
     return Scaffold(
       appBar: AppBar(title: const Text('Categories & tags')),
       body: SafeArea(
-        child: viewModel.isBusy && viewModel.categories.isEmpty && viewModel.tags.isEmpty
+        child:
+            viewModel.isBusy &&
+                viewModel.categories.isEmpty &&
+                viewModel.tags.isEmpty
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
                 onRefresh: viewModel.loadData,
@@ -49,48 +53,93 @@ class CategoriesTagsView extends StackedView<CategoriesTagsViewModel> {
                       title: 'Income categories',
                       subtitle: 'Used when recording money received',
                       icon: Icons.south_west,
-                      items: viewModel.incomeCategories.map((item) => _ManageableItem(id: item.id, name: item.name)).toList(),
+                      items: viewModel.incomeCategories
+                          .map(
+                            (item) =>
+                                _ManageableItem(id: item.id, name: item.name),
+                          )
+                          .toList(),
                       emptyText: 'No income categories yet.',
                       onAdd: () => _showCategoryDialog(
                         context,
                         viewModel,
                         transactionType: 'income',
                       ),
-                      onRename: (item) => _showRenameDialog(context, viewModel, item, isCategory: true),
-                      onDelete: (item) => _confirmDelete(context, viewModel, item, isCategory: true),
+                      onRename: (item) => _showRenameDialog(
+                        context,
+                        viewModel,
+                        item,
+                        isCategory: true,
+                      ),
+                      onDelete: (item) => _confirmDelete(
+                        context,
+                        viewModel,
+                        item,
+                        isCategory: true,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
                       title: 'Expense categories',
                       subtitle: 'Used when recording money spent',
                       icon: Icons.north_east,
-                      items: viewModel.expenseCategories.map((item) => _ManageableItem(id: item.id, name: item.name)).toList(),
+                      items: viewModel.expenseCategories
+                          .map(
+                            (item) =>
+                                _ManageableItem(id: item.id, name: item.name),
+                          )
+                          .toList(),
                       emptyText: 'No expense categories yet.',
                       onAdd: () => _showCategoryDialog(
                         context,
                         viewModel,
                         transactionType: 'expense',
                       ),
-                      onRename: (item) => _showRenameDialog(context, viewModel, item, isCategory: true),
-                      onDelete: (item) => _confirmDelete(context, viewModel, item, isCategory: true),
+                      onRename: (item) => _showRenameDialog(
+                        context,
+                        viewModel,
+                        item,
+                        isCategory: true,
+                      ),
+                      onDelete: (item) => _confirmDelete(
+                        context,
+                        viewModel,
+                        item,
+                        isCategory: true,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
                       title: 'Tags',
                       subtitle: 'Add labels such as Essential, Travel, or Work',
                       icon: Icons.sell_outlined,
-                      items: viewModel.tags.map((item) => _ManageableItem(id: item.id, name: item.name)).toList(),
+                      items: viewModel.tags
+                          .map(
+                            (item) =>
+                                _ManageableItem(id: item.id, name: item.name),
+                          )
+                          .toList(),
                       emptyText: 'No tags yet.',
                       onAdd: () => _showTagDialog(context, viewModel),
-                      onRename: (item) => _showRenameDialog(context, viewModel, item, isCategory: false),
-                      onDelete: (item) => _confirmDelete(context, viewModel, item, isCategory: false),
+                      onRename: (item) => _showRenameDialog(
+                        context,
+                        viewModel,
+                        item,
+                        isCategory: false,
+                      ),
+                      onDelete: (item) => _confirmDelete(
+                        context,
+                        viewModel,
+                        item,
+                        isCategory: false,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'Categories and tags are stored on this device. Existing records are not changed when you add new labels.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppTheme.textSecondary,
-                          ),
+                        color: AppTheme.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -104,24 +153,30 @@ class CategoriesTagsView extends StackedView<CategoriesTagsViewModel> {
     CategoriesTagsViewModel viewModel, {
     required String transactionType,
   }) async {
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (_) => _NameEntryDialog(
-        title: 'Add ${transactionType == 'income' ? 'income' : 'expense'} category',
+        title:
+            'Add ${transactionType == 'income' ? 'income' : 'expense'} category',
         label: 'Category name',
         submitLabel: 'Add category',
         maxLength: 60,
-        onSubmit: (name) => viewModel.addCategory(
-          name: name,
-          transactionType: transactionType,
-        ),
+        onSubmit: (name) =>
+            viewModel.addCategory(name: name, transactionType: transactionType),
       ),
     );
   }
 
-  Future<void> _showRenameDialog(BuildContext context, CategoriesTagsViewModel viewModel, _ManageableItem item, {required bool isCategory}) async {
-    await showDialog<void>(
+  Future<void> _showRenameDialog(
+    BuildContext context,
+    CategoriesTagsViewModel viewModel,
+    _ManageableItem item, {
+    required bool isCategory,
+  }) async {
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (_) => _NameEntryDialog(
         title: isCategory ? 'Rename category' : 'Rename tag',
         label: isCategory ? 'Category name' : 'Tag name',
@@ -135,15 +190,29 @@ class CategoriesTagsView extends StackedView<CategoriesTagsViewModel> {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, CategoriesTagsViewModel viewModel, _ManageableItem item, {required bool isCategory}) async {
-    final confirmed = await showDialog<bool>(
+  Future<void> _confirmDelete(
+    BuildContext context,
+    CategoriesTagsViewModel viewModel,
+    _ManageableItem item, {
+    required bool isCategory,
+  }) async {
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      isScrollControlled: true,
+      builder: (sheetContext) => AppBottomSheet(
         title: Text(isCategory ? 'Delete category?' : 'Delete tag?'),
-        content: const Text('Deletion is blocked while existing records use this item.'),
+        content: const Text(
+          'Deletion is blocked while existing records use this item.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(sheetContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(sheetContext, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -159,8 +228,9 @@ class CategoriesTagsView extends StackedView<CategoriesTagsViewModel> {
     BuildContext context,
     CategoriesTagsViewModel viewModel,
   ) async {
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (_) => _NameEntryDialog(
         title: 'Add tag',
         label: 'Tag name',
@@ -211,15 +281,14 @@ class _SectionCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       Text(
                         subtitle,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.textSecondary,
-                            ),
+                          color: AppTheme.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -235,9 +304,9 @@ class _SectionCard extends StatelessWidget {
             if (items.isEmpty)
               Text(
                 emptyText,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
               )
             else
               Wrap(
@@ -252,14 +321,8 @@ class _SectionCard extends StatelessWidget {
                           if (action == 'delete') onDelete(item);
                         },
                         itemBuilder: (_) => const [
-                          PopupMenuItem(
-                            value: 'rename',
-                            child: Text('Rename'),
-                          ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Text('Delete'),
-                          ),
+                          PopupMenuItem(value: 'rename', child: Text('Rename')),
+                          PopupMenuItem(value: 'delete', child: Text('Delete')),
                         ],
                         child: Chip(
                           avatar: const Icon(Icons.label_outline, size: 16),
@@ -290,14 +353,15 @@ class _MessageBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? Theme.of(context).colorScheme.error : AppTheme.primary;
+    final color = isError
+        ? Theme.of(context).colorScheme.error
+        : AppTheme.primary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(message, style: TextStyle(color: color)),
     );
   }
 }
-
 
 class _NameEntryDialog extends StatefulWidget {
   const _NameEntryDialog({
@@ -351,7 +415,7 @@ class _NameEntryDialogState extends State<_NameEntryDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppBottomSheet(
       title: Text(widget.title),
       content: Form(
         key: _formKey,
@@ -361,9 +425,8 @@ class _NameEntryDialogState extends State<_NameEntryDialog> {
           maxLength: widget.maxLength,
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(labelText: widget.label),
-          validator: (value) => value == null || value.trim().isEmpty
-              ? 'Enter a name'
-              : null,
+          validator: (value) =>
+              value == null || value.trim().isEmpty ? 'Enter a name' : null,
         ),
       ),
       actions: [
