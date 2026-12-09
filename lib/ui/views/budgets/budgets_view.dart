@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/budgets/budgets_viewmodel.dart';
 import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_animated_icon.dart';
 import 'package:stacked/stacked.dart';
 
 class BudgetsView extends StackedView<BudgetsViewModel> {
@@ -139,11 +140,26 @@ class _SectionHeading extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
-              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+              const AppAnimatedIcon(
+                kind: AppIconKind.budget,
+                size: 28,
+                animated: false,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

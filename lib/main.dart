@@ -5,6 +5,7 @@ import 'package:personal_finance_budget_tracker/app/app_theme.dart';
 import 'package:personal_finance_budget_tracker/services/app_security_service.dart';
 import 'package:personal_finance_budget_tracker/services/premium_entitlement_service.dart';
 import 'package:personal_finance_budget_tracker/ui/views/app_lock/app_lock_gate.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_backdrop.dart';
 import 'package:stacked_services/stacked_services.dart';
 
 Future<void> main() async {
@@ -20,16 +21,18 @@ class PersonalFinanceApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Personal Finance',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        initialRoute: Routes.dashboardView,
-        onGenerateRoute: StackedRouter().onGenerateRoute,
-        navigatorKey: StackedService.navigatorKey,
-        navigatorObservers: [StackedService.routeObserver],
-        builder: (context, child) => AppLockGate(
-          securityService: securityService,
-          child: child ?? const SizedBox.shrink(),
-        ),
-      );
+    title: 'Personal Finance',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.lightTheme,
+    initialRoute: Routes.dashboardView,
+    onGenerateRoute: StackedRouter().onGenerateRoute,
+    navigatorKey: StackedService.navigatorKey,
+    navigatorObservers: [StackedService.routeObserver],
+    builder: (context, child) => AppBackdrop(
+      child: AppLockGate(
+        securityService: securityService,
+        child: child ?? const SizedBox.shrink(),
+      ),
+    ),
+  );
 }

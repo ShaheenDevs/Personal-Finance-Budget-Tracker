@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:personal_finance_budget_tracker/services/app_security_service.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_animated_icon.dart';
 
 class AppLockView extends StatefulWidget {
   const AppLockView({
@@ -58,15 +59,21 @@ class _AppLockViewState extends State<AppLockView> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.lock_outline, size: 64),
+                  const AppAnimatedIcon(kind: AppIconKind.privacy, size: 58),
                   const SizedBox(height: 20),
-                  Text('App locked', style: Theme.of(context).textTheme.headlineSmall),
+                  Text(
+                    'App locked',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                   const SizedBox(height: 8),
                   const Text('Enter your 6-digit PIN to access your finances.'),
                   if (widget.loadError != null) ...[
                     const SizedBox(height: 16),
                     Text(widget.loadError!, textAlign: TextAlign.center),
-                    TextButton(onPressed: widget.onRetry, child: const Text('Retry')),
+                    TextButton(
+                      onPressed: widget.onRetry,
+                      child: const Text('Retry'),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   TextField(
@@ -74,7 +81,10 @@ class _AppLockViewState extends State<AppLockView> {
                     autofocus: true,
                     obscureText: true,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
                     maxLength: 6,
                     textAlign: TextAlign.center,
                     decoration: InputDecoration(
@@ -88,9 +98,15 @@ class _AppLockViewState extends State<AppLockView> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: _checking || widget.loadError != null ? null : _unlock,
+                      onPressed: _checking || widget.loadError != null
+                          ? null
+                          : _unlock,
                       child: _checking
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Unlock'),
                     ),
                   ),

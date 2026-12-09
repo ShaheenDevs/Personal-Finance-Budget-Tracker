@@ -10,6 +10,7 @@ import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart
 import 'package:personal_finance_budget_tracker/app/app_theme.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/transactions/transactions_viewmodel.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_animated_icon.dart';
 import 'package:stacked/stacked.dart';
 
 class TransactionsView extends StackedView<TransactionsViewModel> {
@@ -60,10 +61,9 @@ class TransactionsView extends StackedView<TransactionsViewModel> {
                             ),
                           ],
                           const SizedBox(height: 100),
-                          const Icon(
-                            Icons.receipt_long_outlined,
-                            size: 56,
-                            color: AppTheme.primary,
+                          const AppAnimatedIcon(
+                            kind: AppIconKind.transaction,
+                            size: 54,
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -371,10 +371,10 @@ class _TransactionCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.10),
-          foregroundColor: color,
-          child: Icon(income ? Icons.south_west : Icons.north_east),
+        leading: const AppAnimatedIcon(
+          kind: AppIconKind.transaction,
+          size: 30,
+          animated: false,
         ),
         title: Text(
           transaction.note?.isNotEmpty == true

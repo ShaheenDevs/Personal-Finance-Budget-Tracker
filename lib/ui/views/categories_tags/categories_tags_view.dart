@@ -3,6 +3,7 @@ import 'package:personal_finance_budget_tracker/app/app_theme.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/categories_tags/categories_tags_viewmodel.dart';
 import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_animated_icon.dart';
 import 'package:stacked/stacked.dart';
 
 class CategoriesTagsView extends StackedView<CategoriesTagsViewModel> {
@@ -273,7 +274,12 @@ class _SectionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, color: AppTheme.primary),
+                AppAnimatedIcon(
+                  kind: icon == Icons.sell_outlined
+                      ? AppIconKind.categories
+                      : AppIconKind.transaction,
+                  size: 30,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

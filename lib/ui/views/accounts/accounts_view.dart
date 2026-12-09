@@ -3,6 +3,7 @@ import 'package:personal_finance_budget_tracker/app/app_theme.dart';
 import 'package:personal_finance_budget_tracker/database/app_database.dart';
 import 'package:personal_finance_budget_tracker/repositories/local_finance_repository.dart';
 import 'package:personal_finance_budget_tracker/ui/views/accounts/accounts_viewmodel.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_animated_icon.dart';
 import 'package:stacked/stacked.dart';
 import 'package:personal_finance_budget_tracker/ui/widgets/app_bottom_sheet.dart';
 
@@ -52,10 +53,9 @@ class AccountsView extends StackedView<AccountsViewModel> {
                             ),
                           ],
                           const SizedBox(height: 100),
-                          Icon(
-                            Icons.account_balance_wallet_outlined,
-                            size: 56,
-                            color: AppTheme.primary.withValues(alpha: 0.7),
+                          const AppAnimatedIcon(
+                            kind: AppIconKind.wallet,
+                            size: 54,
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -176,11 +176,6 @@ class _AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final account = summary.account;
     final archived = account.archived;
-    final icon = switch (account.accountType) {
-      'cash' => Icons.payments_outlined,
-      'bank' => Icons.account_balance_outlined,
-      _ => Icons.account_balance_wallet_outlined,
-    };
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -188,10 +183,10 @@ class _AccountCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: AppTheme.primary.withValues(alpha: 0.10),
-              foregroundColor: AppTheme.primary,
-              child: Icon(icon),
+            const AppAnimatedIcon(
+              kind: AppIconKind.wallet,
+              size: 34,
+              animated: false,
             ),
             const SizedBox(width: 14),
             Expanded(

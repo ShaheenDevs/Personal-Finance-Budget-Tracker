@@ -3,14 +3,14 @@
 import 'package:flutter/material.dart';
 import 'package:personal_finance_budget_tracker/models/premium_models.dart';
 import 'package:personal_finance_budget_tracker/ui/views/premium/premium_viewmodel.dart';
+import 'package:personal_finance_budget_tracker/ui/widgets/app_animated_icon.dart';
 import 'package:stacked/stacked.dart';
 
 class PremiumView extends StackedView<PremiumViewModel> {
   const PremiumView({super.key});
 
   @override
-  PremiumViewModel viewModelBuilder(BuildContext context) =>
-      PremiumViewModel();
+  PremiumViewModel viewModelBuilder(BuildContext context) => PremiumViewModel();
 
   @override
   void onViewModelReady(PremiumViewModel viewModel) => viewModel.initialise();
@@ -33,22 +33,21 @@ class PremiumView extends StackedView<PremiumViewModel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    viewModel.isPremium
-                        ? Icons.workspace_premium
-                        : Icons.stars_outlined,
-                    size: 38,
-                    color: theme.colorScheme.primary,
-                  ),
+                  const AppAnimatedIcon(kind: AppIconKind.report, size: 42),
                   const SizedBox(height: 12),
                   Text(
-                    viewModel.isPremium ? 'Premium is active' : 'Unlock Premium',
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    viewModel.isPremium
+                        ? 'Premium is active'
+                        : 'Unlock Premium',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Text(viewModel.statusMessage ??
-                      'Choose a subscription plan from Google Play.'),
+                  Text(
+                    viewModel.statusMessage ??
+                        'Choose a subscription plan from Google Play.',
+                  ),
                   if (viewModel.activePlan != null) ...[
                     const SizedBox(height: 8),
                     Text('Plan: ${viewModel.activePlan!.label}'),
@@ -68,7 +67,8 @@ class PremiumView extends StackedView<PremiumViewModel> {
           const _FeatureTile(
             icon: Icons.account_balance_outlined,
             title: 'Unlimited accounts',
-            subtitle: 'Planned: no premium account cap. No free-tier cap is enforced yet.',
+            subtitle:
+                'Planned: no premium account cap. No free-tier cap is enforced yet.',
           ),
           const _FeatureTile(
             icon: Icons.autorenew,
@@ -103,9 +103,11 @@ class PremiumView extends StackedView<PremiumViewModel> {
                 Card(
                   child: ListTile(
                     title: Text(plan.label),
-                    subtitle: Text(product.description.isEmpty
-                        ? product.title
-                        : product.description),
+                    subtitle: Text(
+                      product.description.isEmpty
+                          ? product.title
+                          : product.description,
+                    ),
                     trailing: FilledButton(
                       onPressed: viewModel.isBusy
                           ? null
@@ -152,11 +154,11 @@ class _FeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: Text(subtitle),
-      );
+    contentPadding: EdgeInsets.zero,
+    leading: Icon(icon),
+    title: Text(title),
+    subtitle: Text(subtitle),
+  );
 }
 
 class _ClientOnlyNotice extends StatelessWidget {
@@ -164,13 +166,13 @@ class _ClientOnlyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Padding(
-          padding: EdgeInsets.all(16),
-          child: Text(
-            'Client-only billing notice: this app checks purchase ownership through Google Play on this device and stores a local entitlement cache. There is no server-side receipt verification, so a modified app or altered local data may bypass Premium access. Subscription expiry or renewal may not be reflected until Google Play can be queried. Core financial records are never locked by Premium status.',
-            style: TextStyle(fontSize: 12, height: 1.45),
-          ),
-        ),
-      );
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: const Padding(
+      padding: EdgeInsets.all(16),
+      child: Text(
+        'Client-only billing notice: this app checks purchase ownership through Google Play on this device and stores a local entitlement cache. There is no server-side receipt verification, so a modified app or altered local data may bypass Premium access. Subscription expiry or renewal may not be reflected until Google Play can be queried. Core financial records are never locked by Premium status.',
+        style: TextStyle(fontSize: 12, height: 1.45),
+      ),
+    ),
+  );
 }
